@@ -1,9 +1,17 @@
 import './style.css';
 
 const $ = (id) => document.getElementById(id);
-const START_SECONDS = 30;
+const START_SECONDS = 45 * 60;
 const BONUS_MS = 5000;
 const CORRECT_DELAY_MS = 300;
+
+// Each level expands the question pool as the player answers correctly.
+const LEVELS = [
+  { name: 'LEVEL 1 · FOUNDATIONS', threshold: 0, angles: [0, 30, 45, 60, 90], functions: ['sin', 'cos'] },
+  { name: 'LEVEL 2 · INTERMEDIATE', threshold: 5, angles: [0, 30, 45, 60, 90, 120, 135, 150, 180], functions: ['sin', 'cos', 'tan'] },
+  { name: 'LEVEL 3 · ADVANCED', threshold: 12, angles: [0, 30, 45, 60, 90, 120, 135, 150, 180, 210, 225, 240, 270, 300, 315, 330], functions: ['sin', 'cos', 'tan', 'csc', 'sec', 'cot'] },
+  { name: 'LEVEL 4 · EXPERT', threshold: 20, angles: null, functions: ['sin', 'cos', 'tan', 'csc', 'sec', 'cot'] }
+];
 
 // Exact special-angle values; all question displays and inputs use radians.
 const BASE = {
@@ -16,10 +24,9 @@ const BASE = {
   300:['−√3/2','1/2','−√3'], 315:['−√2/2','√2/2','−1'],
   330:['−1/2','√3/2','−√3/3']
 };
-const ANGLES = [0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360,
+const EXPERT_ANGLES = [0,30,45,60,90,120,135,150,180,210,225,240,270,300,315,330,360,
  -30,-45,-60,-90,-120,-135,-150,-180,-210,-225,-240,-270,-300,-315,-330,
  390,405,420,450,480,495,510,540,570,585,600,630,660,675,690,720];
-const FUNCTIONS = ['sin','cos','tan','csc','sec','cot'];
 const VALUE_POOL = ['0','1','−1','1/2','−1/2','√2/2','−√2/2','√3/2','−√3/2',
  '√3','−√3','√3/3','−√3/3','2','−2','√2','−√2','2√3/3','−2√3/3','undefined'];
 
@@ -49,23 +56,34 @@ function shuffle(items){
  for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}
  return copy;
 }
+function currentLevel(){
+ for(let i=LEVELS.length-1;i>=0;i--)if(state.correctAnswers>=LEVELS[i].threshold)return i;
+ return 0;
+}
 function makeQuestion(){
- const degrees=ANGLES[Math.floor(Math.random()*ANGLES.length)];
- const fn=FUNCTIONS[Math.floor(Math.random()*FUNCTIONS.length)];
+ const level=LEVELS[currentLevel()];
+ const angles=level.angles??EXPERT_ANGLES;
+ const degrees=angles[Math.floor(Math.random()*angles.length)];
+ const fn=level.functions[Math.floor(Math.random()*level.functions.length)];
  const answer=exactValue(fn,degrees);
  return {prompt:`${fn}(${radiansLabel(degrees)})`,answer,options:shuffle([answer,...shuffle(VALUE_POOL.filter(v=>v!==answer)).slice(0,3)])};
 }
-const state={active:false,deadline:0,remainingMs:30000,score:0,streak:0,bestStreak:0,
+const state={active:false,deadline:0,remainingMs:START_SECONDS*1000,score:0,streak:0,bestStreak:0,
  questionNumber:0,correctAnswers:0,currentQuestion:null,locked:false,usedQuestions:new Set(),tickId:null,nextId:null};
 
-function formatTime(ms){return `00:${String(Math.ceil(Math.max(0,ms)/1000)).padStart(2,'0')}`;}
+function formatTime(ms){
+ const totalSeconds=Math.ceil(Math.max(0,ms)/1000);
+ const minutes=Math.floor(totalSeconds/60);
+ const seconds=totalSeconds%60;
+ return `${String(minutes).padStart(2,'0')}:${String(seconds).padStart(2,'0')}`;
+}
 function renderTimer(){
  const ms=state.active?Math.max(0,state.deadline-Date.now()):state.remainingMs;
  const seconds=Math.ceil(ms/1000);
- $('time').textContent=formatTime(ms);$('timer-label').textContent=`${seconds} / 30 sec`;
- $('timer-bar').style.width=`${Math.min(100,ms/30000*100)}%`;
- $('timer-bar').classList.toggle('danger',seconds<=10);
- $('time').classList.toggle('danger-text',seconds<=10);
+ $('time').textContent=formatTime(ms);$('timer-label').textContent=`${formatTime(ms)} / 45:00`;
+ $('timer-bar').style.width=`${Math.min(100,ms/(START_SECONDS*1000)*100)}%`;
+ $('timer-bar').classList.toggle('danger',seconds<=60);
+ $('time').classList.toggle('danger-text',seconds<=60);
  $('score').textContent=state.score;$('streak').textContent=state.streak;
 }
 function setScreen(screen){
@@ -73,14 +91,8 @@ function setScreen(screen){
  $('game-screen').classList.toggle('hidden',screen!=='game');
  $('end-screen').classList.toggle('hidden',screen!=='end');
 }
-function levelLabel(){
- if(state.questionNumber<=5)return 'LEVEL 1 · FOUNDATIONS';
- if(state.questionNumber<=12)return 'LEVEL 2 · INTERMEDIATE';
- if(state.questionNumber<=22)return 'LEVEL 3 · ADVANCED';
- return 'LEVEL 4 · EXPERT';
-}
 function getUniqueQuestion(){
- for(let attempt=0;attempt<100;attempt++){
+ for(let attempt=0;attempt<150;attempt++){
   const q=makeQuestion();
   if(!state.usedQuestions.has(q.prompt)){state.usedQuestions.add(q.prompt);return q;}
  }
@@ -89,7 +101,8 @@ function getUniqueQuestion(){
 function renderQuestion(){
  if(!state.active)return;
  state.locked=false;state.questionNumber++;state.currentQuestion=getUniqueQuestion();
- $('question-number').textContent=state.questionNumber;$('level-pill').textContent=levelLabel();
+ $('question-number').textContent=state.questionNumber;
+ $('level-pill').textContent=LEVELS[currentLevel()].name;
  $('question').textContent=state.currentQuestion.prompt;$('feedback').textContent='';$('feedback').className='feedback';
  $('options').replaceChildren();
  state.currentQuestion.options.forEach((value,index)=>{
@@ -109,7 +122,9 @@ function submitAnswer(value,selectedButton){
  });
  if(isCorrect){
   state.score++;state.correctAnswers++;state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);
-  state.deadline+=BONUS_MS;$('feedback').textContent='✓ CORRECT! +5 SECONDS';$('feedback').classList.add('good');
+  state.deadline+=BONUS_MS;
+  const newLevel=LEVELS[currentLevel()];
+  $('feedback').textContent=`✓ CORRECT! +5 SECONDS · ${newLevel.name}`;$('feedback').classList.add('good');
   renderTimer();state.nextId=window.setTimeout(()=>{if(state.active)renderQuestion();},CORRECT_DELAY_MS);
  }else{
   state.streak=0;selectedButton.classList.add('wrong');
@@ -124,12 +139,12 @@ function endGame(reason){
  $('end-icon').textContent=reason==='wrong'?'💥':'⏰';$('end-title').textContent='GAME OVER';
  $('end-reason').textContent=reason==='wrong'?'An incorrect answer ended your run. Accuracy is everything!':'Your countdown reached zero. Try to beat your score!';
  $('final-score').textContent=state.score;$('final-correct').textContent=state.correctAnswers;
- $('final-streak').textContent=state.bestStreak;$('final-time').textContent=`${Math.ceil(state.remainingMs/1000)}s`;
+ $('final-streak').textContent=state.bestStreak;$('final-time').textContent=formatTime(state.remainingMs);
  setScreen('end');
 }
 function startGame(){
  window.clearInterval(state.tickId);window.clearTimeout(state.nextId);
- Object.assign(state,{active:true,deadline:Date.now()+30000,remainingMs:30000,score:0,streak:0,bestStreak:0,
+ Object.assign(state,{active:true,deadline:Date.now()+START_SECONDS*1000,remainingMs:START_SECONDS*1000,score:0,streak:0,bestStreak:0,
  questionNumber:0,correctAnswers:0,currentQuestion:null,locked:false,usedQuestions:new Set()});
  setScreen('game');renderTimer();renderQuestion();
  state.tickId=window.setInterval(()=>{
