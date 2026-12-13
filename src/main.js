@@ -79,7 +79,7 @@ function renderTimer(){
  const seconds=Math.ceil(ms/1000);
  $('time').textContent=formatTime(ms);$('timer-label').textContent=`${formatTime(ms)} / ${formatTime(totalMs)}`;
  $('timer-bar').style.width=`${Math.min(100,ms/totalMs*100)}%`;
- $('timer-bar').classList.toggle('danger',seconds<=60);
+ $('timer-bar').classList.toggle('danger',seconds<=5);
  $('time').classList.toggle('danger-text',seconds<=60);
  $('score').textContent=state.score;$('streak').textContent=state.streak;
 }
