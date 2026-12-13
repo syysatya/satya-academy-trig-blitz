@@ -66,7 +66,7 @@ function makeQuestion(){
  const answer=exactValue(fn,degrees);
  return {prompt:`${fn}(${radiansLabel(degrees)})`,answer,options:shuffle([answer,...shuffle(VALUE_POOL.filter(v=>v!==answer)).slice(0,3)])};
 }
-const state={active:false,deadline:0,remainingMs:15*60*1000,modeMinutes:15,playerName:'',score:0,streak:0,bestStreak:0,
+const state={active:false,deadline:0,remainingMs:15*1000,modeSeconds:15,playerName:'',score:0,streak:0,bestStreak:0,
  questionNumber:0,correctAnswers:0,currentQuestion:null,locked:false,usedQuestions:new Set(),tickId:null,nextId:null,bestLevel:1};
 
 function formatTime(ms){
@@ -74,10 +74,10 @@ function formatTime(ms){
  return `${String(Math.floor(totalSeconds/60)).padStart(2,'0')}:${String(totalSeconds%60).padStart(2,'0')}`;
 }
 function renderTimer(){
- const totalMs=state.modeMinutes*60*1000;
+ const totalMs=state.modeSeconds*1000;
  const ms=state.active?Math.max(0,state.deadline-Date.now()):state.remainingMs;
  const seconds=Math.ceil(ms/1000);
- $('time').textContent=formatTime(ms);$('timer-label').textContent=`${formatTime(ms)} / ${state.modeMinutes}:00`;
+ $('time').textContent=formatTime(ms);$('timer-label').textContent=`${formatTime(ms)} / ${formatTime(totalMs)}`;
  $('timer-bar').style.width=`${Math.min(100,ms/totalMs*100)}%`;
  $('timer-bar').classList.toggle('danger',seconds<=60);
  $('time').classList.toggle('danger-text',seconds<=60);
@@ -119,9 +119,9 @@ function submitAnswer(value,selectedButton){
  });
  if(value===state.currentQuestion.answer){
   state.correctAnswers++;state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);
-  state.score+=MODE_MULTIPLIERS[state.modeMinutes];state.deadline+=BONUS_MS;
+  state.score+=MODE_MULTIPLIERS[state.modeSeconds];state.deadline+=BONUS_MS;
   state.bestLevel=Math.max(state.bestLevel,currentLevel()+1);
-  $('feedback').textContent=`✓ CORRECT! +${MODE_MULTIPLIERS[state.modeMinutes]} POINTS · +5 SECONDS · ${LEVELS[currentLevel()].name}`;
+  $('feedback').textContent=`✓ CORRECT! +${MODE_MULTIPLIERS[state.modeSeconds]} POINTS · +5 SECONDS · ${LEVELS[currentLevel()].name}`;
   $('feedback').classList.add('good');renderTimer();
   state.nextId=window.setTimeout(()=>{if(state.active)renderQuestion();},CORRECT_DELAY_MS);
  }else{
@@ -147,7 +147,7 @@ async function loadLeaderboard(){
   }
   data.entries.forEach((entry,index)=>{
    const row=document.createElement('tr');
-   const values=[String(index+1),entry.player_name,`${entry.mode_minutes} min`,String(entry.score),`Level ${entry.best_level}`];
+   const values=[String(index+1),entry.player_name,`${entry.mode_seconds} sec`,String(entry.score),`Level ${entry.best_level}`];
    values.forEach((value,i)=>{const cell=document.createElement('td');cell.textContent=value;if(i===1)cell.className='player-cell';row.append(cell);});
    body.append(row);
   });
@@ -159,7 +159,7 @@ async function saveScore(){
  $('save-status').textContent='Saving your score to the global leaderboard…';
  try{
   const response=await fetch('/api/scores',{method:'POST',headers:{'content-type':'application/json'},
-   body:JSON.stringify({playerName:state.playerName,modeMinutes:state.modeMinutes,correctAnswers:state.correctAnswers,bestLevel:state.bestLevel})});
+   body:JSON.stringify({playerName:state.playerName,modeSeconds:state.modeSeconds,correctAnswers:state.correctAnswers,bestLevel:state.bestLevel})});
   const data=await response.json();
   if(!response.ok)throw new Error(data.error||'Score could not be saved');
   $('save-status').textContent=`✓ ${data.score} points saved to the global leaderboard.`;
@@ -182,8 +182,8 @@ function startGame(){
  if(!name){$('name-error').textContent='Please enter your player name to start.';$('player-name').focus();return;}
  $('name-error').textContent='';
  window.clearInterval(state.tickId);window.clearTimeout(state.nextId);
- const modeMinutes=Number($('mode-select').value);
- Object.assign(state,{active:true,deadline:Date.now()+modeMinutes*60*1000,remainingMs:modeMinutes*60*1000,modeMinutes,playerName:name.slice(0,20),
+ const modeSeconds=Number($('mode-select').value);
+ Object.assign(state,{active:true,deadline:Date.now()+modeSeconds*1000,remainingMs:modeSeconds*1000,modeSeconds,playerName:name.slice(0,20),
  score:0,streak:0,bestStreak:0,questionNumber:0,correctAnswers:0,currentQuestion:null,locked:false,usedQuestions:new Set(),bestLevel:1});
  setScreen('game');renderTimer();renderQuestion();
  state.tickId=window.setInterval(()=>{
@@ -194,7 +194,7 @@ function startGame(){
 $('start-button').addEventListener('click',startGame);
 $('restart-button').addEventListener('click',()=>{setScreen('start');renderTimer();});
 $('mode-select').addEventListener('change',()=>{
- state.modeMinutes=Number($('mode-select').value);state.remainingMs=state.modeMinutes*60*1000;renderTimer();
+ state.modeSeconds=Number($('mode-select').value);state.remainingMs=state.modeSeconds*1000;renderTimer();
 });
 $('leaderboard-mode').addEventListener('change',loadLeaderboard);
 $('player-name').addEventListener('input',()=>$('name-error').textContent='');
