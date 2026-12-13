@@ -1,14 +1,14 @@
 # Satya Academy — Trig Blitz
 
-A browser-based trigonometry challenge. Players evaluate exact trigonometric values at radian angles while the difficulty increases with correct answers.
+A browser-based trigonometry challenge with progressive difficulty and a shared global leaderboard.
 
-## Game rules
-- Initial time: **45 minutes**
-- Correct answer: **+5 seconds**
-- Incorrect answer: **Game Over**
-- Timer reaches zero: **Game Over**
-- Four answer choices, exactly one correct answer
-- Keyboard support: press **1**, **2**, **3**, or **4**
+## Game modes and scoring
+- **15 minutes:** 3 points per correct answer.
+- **30 minutes:** 2 points per correct answer.
+- **45 minutes:** 1 point per correct answer.
+- Every correct answer adds **5 seconds**.
+- An incorrect answer or an expired timer ends the run.
+- Four answer choices; keyboard support: **1–4**.
 
 ## Difficulty progression
 - **Level 1 — Foundations:** sine and cosine at first-quadrant special angles.
@@ -16,6 +16,9 @@ A browser-based trigonometry challenge. Players evaluate exact trigonometric val
 - **Level 3 — Advanced:** all six trigonometric functions at standard special angles.
 - **Level 4 — Expert:** all six functions with negative angles and coterminal angles.
 - Progression thresholds: 5, 12, and 20 correct answers.
+
+## Global leaderboard
+Player names, selected modes, weighted points, correct answers, and highest level are stored in the dedicated Cloudflare D1 database `trig-blitz-leaderboard`. The leaderboard can be filtered by game mode.
 
 ## Run locally
 Requirements: Node.js 18+.
@@ -25,7 +28,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite, usually http://localhost:5173.
+Open the local URL printed by Vite, usually http://localhost:5173. The global leaderboard API requires the Cloudflare Worker and D1 binding; it is not available from Vite's static dev server unless separately proxied.
 
 ## Production build
 ```bash
@@ -33,13 +36,15 @@ npm run build
 npm run preview
 ```
 
-The production-ready static site is generated in `dist/`.
-
 ## Deploy as a separate Cloudflare Worker
 - Worker name: `satya-academy-trig-blitz`
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
 - Static asset directory: `./dist`
+- D1 binding: `DB` → `trig-blitz-leaderboard`
+- Static asset binding: `ASSETS`
+
+The D1 database schema is in `migrations/0001_create_trig_blitz_scores.sql`. The initial schema has already been applied to the dedicated database.
 
 Connect this repository to Cloudflare Workers Builds to deploy it independently from the Satya Academy main website.
 
