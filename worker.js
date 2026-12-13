@@ -36,7 +36,7 @@ export default {
     if (url.pathname === "/api/scores" && request.method === "POST") {
       let body;
       try { body = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
-      const playerName = String(body.playerName || "").replace(/[\\u0000-\\u001f\\u007f]/g, "").trim().slice(0, 20);
+      const playerName = String(body.playerName || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 20);
       const mode = Number(body.modeMinutes);
       const correctAnswers = Number(body.correctAnswers);
       const bestLevel = Number(body.bestLevel);
