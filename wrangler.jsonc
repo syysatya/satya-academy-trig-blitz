@@ -1,8 +1,18 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "satya-academy-trig-blitz",
+  "main": "worker.js",
   "compatibility_date": "2026-12-14",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "trig-blitz-leaderboard",
+      "database_id": "0f422c9a-500e-406b-a72f-c6c4de15897b"
+    }
+  ]
 }
