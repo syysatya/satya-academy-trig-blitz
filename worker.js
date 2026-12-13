@@ -21,13 +21,13 @@ export default {
       let result;
       if (modeParam === "all") {
         result = await env.DB.prepare(
-          "SELECT player_name, mode_minutes, score, correct_answers, best_level, created_at FROM trig_blitz_scores ORDER BY score DESC, correct_answers DESC, created_at ASC LIMIT 20"
+          "SELECT player_name, mode_seconds, score, correct_answers, best_level, created_at FROM trig_blitz_scores ORDER BY score DESC, correct_answers DESC, created_at ASC LIMIT 20"
         ).all();
       } else {
         const mode = Number(modeParam);
         if (!MODES.has(mode)) return json({ error: "Choose 15, 30, 45, or all." }, 400);
         result = await env.DB.prepare(
-          "SELECT player_name, mode_minutes, score, correct_answers, best_level, created_at FROM trig_blitz_scores WHERE mode_minutes = ? ORDER BY score DESC, correct_answers DESC, created_at ASC LIMIT 20"
+          "SELECT player_name, mode_seconds, score, correct_answers, best_level, created_at FROM trig_blitz_scores WHERE mode_seconds = ? ORDER BY score DESC, correct_answers DESC, created_at ASC LIMIT 20"
         ).bind(mode).all();
       }
       return json({ entries: result.results || [] });
@@ -37,7 +37,7 @@ export default {
       let body;
       try { body = await request.json(); } catch { return json({ error: "Invalid JSON." }, 400); }
       const playerName = String(body.playerName || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 20);
-      const mode = Number(body.modeMinutes);
+      const mode = Number(body.modeSeconds);
       const correctAnswers = Number(body.correctAnswers);
       const bestLevel = Number(body.bestLevel);
       if (!playerName) return json({ error: "Enter a player name." }, 400);
@@ -47,7 +47,7 @@ export default {
 
       const score = correctAnswers * MULTIPLIERS[mode];
       await env.DB.prepare(
-        "INSERT INTO trig_blitz_scores (player_name, mode_minutes, score, correct_answers, best_level) VALUES (?, ?, ?, ?, ?)"
+        "INSERT INTO trig_blitz_scores (player_name, mode_seconds, score, correct_answers, best_level) VALUES (?, ?, ?, ?, ?)"
       ).bind(playerName, mode, score, correctAnswers, bestLevel).run();
 
       return json({ saved: true, score });

@@ -3,9 +3,9 @@
 A browser-based trigonometry challenge with progressive difficulty and a shared global leaderboard.
 
 ## Game modes and scoring
-- **15 minutes:** 3 points per correct answer.
-- **30 minutes:** 2 points per correct answer.
-- **45 minutes:** 1 point per correct answer.
+- **15 seconds:** 3 points per correct answer.
+- **30 seconds:** 2 points per correct answer.
+- **45 seconds:** 1 point per correct answer.
 - Every correct answer adds **5 seconds**.
 - An incorrect answer or an expired timer ends the run.
 - Four answer choices; keyboard support: **1–4**.
