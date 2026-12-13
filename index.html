@@ -18,19 +18,32 @@
       </header>
       <main>
         <section class="stats" aria-label="Game statistics">
-          <article class="stat-card timer-card"><span class="stat-label">TIME LEFT</span><strong id="time">45:00</strong></article>
+          <article class="stat-card timer-card"><span class="stat-label">TIME LEFT</span><strong id="time">15:00</strong></article>
           <article class="stat-card"><span class="stat-label">SCORE</span><strong id="score">0</strong></article>
           <article class="stat-card"><span class="stat-label">STREAK</span><strong id="streak">0</strong></article>
         </section>
         <section class="timer-track" aria-label="Remaining time">
-          <div class="timer-track-meta"><span>TIME REMAINING</span><span id="timer-label">45:00 / 45:00</span></div>
+          <div class="timer-track-meta"><span>TIME REMAINING</span><span id="timer-label">15:00 / 15:00</span></div>
           <div class="track"><div id="timer-bar"></div></div>
         </section>
         <section id="start-screen" class="screen card start-screen">
           <div class="hero-icon">π</div><p class="eyebrow">THE TRIGONOMETRY SURVIVAL CHALLENGE</p>
           <h1>How far can you <span>advance?</span></h1>
-          <p class="intro">Evaluate trigonometric functions at angles measured in radians. Start with foundation questions and unlock harder levels as you answer correctly. One mistake ends the run.</p>
-          <div class="rules-grid"><div><strong>45 min</strong><span>Starting time</span></div><div><strong>+5 sec</strong><span>Correct answer</span></div><div><strong>4 levels</strong><span>Rising difficulty</span></div></div>
+          <p class="intro">Evaluate trigonometric functions at angles measured in radians. Start with foundations and unlock harder levels as you answer correctly. One mistake ends the run.</p>
+          <div class="setup-grid">
+            <label class="field-label" for="player-name">PLAYER NAME
+              <input id="player-name" maxlength="20" autocomplete="nickname" placeholder="Enter your name" />
+            </label>
+            <label class="field-label" for="mode-select">CHOOSE GAME DURATION
+              <select id="mode-select">
+                <option value="15">15 minutes · 3 points / correct answer</option>
+                <option value="30">30 minutes · 2 points / correct answer</option>
+                <option value="45">45 minutes · 1 point / correct answer</option>
+              </select>
+            </label>
+          </div>
+          <p id="name-error" class="form-error" role="alert"></p>
+          <div class="rules-grid"><div><strong>+5 sec</strong><span>Every correct answer</span></div><div><strong>4 levels</strong><span>Rising difficulty</span></div><div><strong>1 mistake</strong><span>Game over</span></div></div>
           <button id="start-button" class="button button-primary button-large">Start game <span>→</span></button>
           <p class="keyboard-hint">TIP: Use keys 1–4 to select an answer.</p>
         </section>
@@ -39,12 +52,28 @@
           <article class="card question-card"><p class="eyebrow">EVALUATE THE FOLLOWING</p><h2 id="question" class="formula">sin(π/6)</h2><p class="question-instruction">Choose the exact value.</p></article>
           <div id="options" class="options-grid" aria-label="Answer choices"></div>
           <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
-          <p class="game-note">Correct answer: <strong>+5 seconds</strong><span> · </span>Incorrect answer: <strong>Game Over</strong></p>
+          <p class="game-note">Correct answer: <strong>+5 seconds</strong><span> · </span>Wrong answer: <strong>Game Over</strong></p>
         </section>
         <section id="end-screen" class="screen card end-screen hidden">
           <div id="end-icon" class="end-icon">🏁</div><p class="eyebrow">CHALLENGE COMPLETE</p><h2 id="end-title">Game over</h2><p id="end-reason" class="intro">Your time has run out.</p>
-          <div class="results-grid"><div><strong id="final-score">0</strong><span>SCORE</span></div><div><strong id="final-correct">0</strong><span>CORRECT</span></div><div><strong id="final-streak">0</strong><span>BEST STREAK</span></div><div><strong id="final-time">45:00</strong><span>TIME LEFT</span></div></div>
+          <div class="results-grid"><div><strong id="final-score">0</strong><span>POINTS</span></div><div><strong id="final-correct">0</strong><span>CORRECT</span></div><div><strong id="final-streak">0</strong><span>BEST STREAK</span></div><div><strong id="final-time">00:00</strong><span>TIME LEFT</span></div></div>
+          <p id="save-status" class="save-status" role="status">Saving score…</p>
           <button id="restart-button" class="button button-primary button-large">Play again <span>↻</span></button>
+        </section>
+        <section class="card leaderboard-panel" aria-labelledby="leaderboard-title">
+          <div class="leaderboard-heading">
+            <div><p class="eyebrow">SATYA ACADEMY GLOBAL RANKINGS</p><h2 id="leaderboard-title">Leaderboard</h2></div>
+            <label class="filter-label" for="leaderboard-mode">MODE
+              <select id="leaderboard-mode"><option value="all">All modes</option><option value="15">15 min</option><option value="30">30 min</option><option value="45">45 min</option></select>
+            </label>
+          </div>
+          <div class="leaderboard-scroll">
+            <table class="leaderboard-table">
+              <thead><tr><th>#</th><th>Player</th><th>Mode</th><th>Points</th><th>Level</th></tr></thead>
+              <tbody id="leaderboard-body"><tr><td colspan="5" class="leaderboard-empty">Loading global scores…</td></tr></tbody>
+            </table>
+          </div>
+          <p class="leaderboard-note">Scores are shared across all Trig Blitz players.</p>
         </section>
       </main>
       <footer><span>© Satya Academy</span><span>Think fast. Stay accurate. Keep learning.</span></footer>
