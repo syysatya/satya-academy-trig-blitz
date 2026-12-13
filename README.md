@@ -37,3 +37,15 @@ https://github.com/syysatya/satya-academy-trig-blitz
 
 ## Current scope
 Standalone browser prototype; student accounts, cloud-saved scores, teacher dashboard, and shared leaderboard are planned for later iterations.
+
+
+## Deploy as a separate Cloudflare Worker
+
+This repository is configured for Cloudflare Workers Static Assets.
+
+- Worker name: `satya-academy-trig-blitz`
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
+- Static asset directory: `./dist`
+
+Connect this repository to Cloudflare Workers Builds to deploy it independently from the Satya Academy main website. The default `workers.dev` address is separate; add a custom hostname later if desired.
